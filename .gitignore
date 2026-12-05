@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+_gallery_out/
+node_modules/

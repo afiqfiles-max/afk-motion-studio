@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# ms — satu pintu untuk skill motion-studio-id. Tiap subperintah = satu skrip skill, dengan argumen baku.
+# Exit code dari skrip asli diteruskan: 0 = lolos, 1 = GAGAL (jangan lanjut ke langkah berikut), 2 = salah pakai.
+set -uo pipefail
+MS_HOME="${MS_HOME:-$HOME/.local/share/motion-studio}"
+SK="${MS_SKILL:-$HOME/.claude/skills/motion-studio-id}"
+PY="$MS_HOME/venv/bin/python"
+S="$SK/scripts"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=2048}"
+HFV="${HF_VERSION:-0.10.10}"
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  doctor)     exec bash "$S/env_probe.sh" "$@" ;;
+  new)        exec bash "$S/new_project.sh" "$@" ;;                       # ms new <dir> [--brand <nama>] [--format portrait|landscape|square]
+  gen)        exec "$PY" "${1:-.}/build/gen.py" ;;                        # ms gen [proyek]  -> tulis index.html + compositions/
+  check)      cd "${1:-.}" && exec npx --yes "hyperframes@$HFV" check ;;
+  snap)       d="${1:?ms snap <proyek> <detik,detik,...>}"; cd "$d" && exec npx --yes "hyperframes@$HFV" snapshot --at "${2:?daftar detik}" ;;
+  audit)      d="${1:-.}"; shift || true; exec bash "$S/layout_audit.sh" "$d" 0.25 8 "$@" ;;   # ms audit <proyek> [t0 t1]
+  scan)       exec bash "$S/scan_frames.sh" "${1:-.}" ;;
+  reviewed)   exec bash "$S/scan_frames.sh" "${1:-.}" --mark-reviewed ;;  # HANYA setelah SEMUA build/scan/sheet-*.jpg dibuka
+  gate)       exec bash "$S/prerender_gate.sh" "${1:-.}" ;;
+  render)     d="${1:-.}"; cd "$d" && mkdir -p renders && \
+              exec npx --yes "hyperframes@$HFV" render . -f 24 --quality looks -w 1 -o renders/master.mp4 ;;
+  draft)      d="${1:-.}"; cd "$d" && mkdir -p renders && \
+              exec npx --yes "hyperframes@$HFV" render . -f 24 --quality draft -w 1 -o renders/draft.mp4 ;;
+  preview3d)  d="${1:-.}"; "$PY" "$S/snaprender_mb.py" base --project "$d" && "$PY" "$S/snaprender_mb.py" plan --project "$d" \
+              && exec "$PY" "$S/snaprender_mb.py" preview --project "$d" ;;   # -> build/mb/preview.mp4 (tanpa blur)
+  render3d)   d="${1:-.}"; shift || true; exec "$PY" "$S/snaprender_mb.py" all --project "$d" "$@" ;;
+  sfx)        exec "$PY" "$S/sfx_guard.py" "${1:-.}" ;;                  # SFX/musik tidak menutupi kata VO (juga di gate)
+  simpan)     d="${1:?ms simpan <proyek> \"kalimat revisi\"}"; shift; exec python3 "$S/riwayat.py" simpan "$d" "$@" ;;
+  riwayat)    exec python3 "$S/riwayat.py" daftar "${1:-.}" ;;
+  beda)       exec python3 "$S/riwayat.py" beda "${1:-.}" ${2:+"$2"} ;;
+  balik)      exec python3 "$S/riwayat.py" balik "${1:-.}" ${2:+"$2"} ;;   # "balikin yang tadi": ms balik <proyek> [N]
+  finish)     exec bash "$S/finish.sh" "$@" ;;                            # ms finish master.mp4 final.mp4 [--grain 3]
+  qc)         exec "$PY" "$S/qc.py" "$@" ;;                               # ms qc final.mp4 --cuts 4.0,8.3
+  ref)        exec bash "$S/ref_study.sh" "$@" ;;                         # ms ref build/ref video.mp4
+  campath)    exec "$PY" "$S/camera_path.py" "$@" ;;                      # ms campath REF.mp4 --to-w 1080 --cam-js
+  match)      exec "$PY" "$S/ref_match.py" "$@" ;;                        # ms match REF.mp4 HASIL.mp4 --ours-cuts ...
+  transcribe) exec "$PY" "$S/transcribe.py" "$@" ;;
+  icon)       exec node "$S/icon.mjs" "$@" ;;
+  capture)    exec node "$S/capture.mjs" "$@" ;;
+  lint-copy)  exec python3 -I "$HOME/.claude/skill-lib/content-studio-protocol/scripts/id_copy_lint.py" "$@" ;;
+  gallery)    exec "$PY" "$S/style_gallery.py" "$@" ;;                  # ms gallery [S05 S16 ...] [--out DIR] -> GALLERY.jpg
+  selftest)   bash "$S/kit_selftest.sh"; a=$?; [ $a = 2 ] && { echo "KIT SKIP: fixture kit tidak ada di mesin ini"; a=0; }
+              bash "$S/cam3d_selftest.sh"; b=$?; exit $(( a || b )) ;;
+  help|*)     sed -n '2,3p' "$0"; grep -oE '^  [a-z0-9-]+\)' "$0" | tr -d ' )' | paste -sd' ' ;;
+esac

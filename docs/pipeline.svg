@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="330" viewBox="0 0 1240 330" font-family="ui-sans-serif,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<defs><radialGradient id="g" cx="15%" cy="110%" r="70%"><stop offset="0" stop-color="#FF6B1A" stop-opacity=".35"/><stop offset="1" stop-color="#0A0C14" stop-opacity="0"/></radialGradient>
+<pattern id="d" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#F5F1E8" fill-opacity=".09"/></pattern>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<clipPath id="c"><rect width="1240" height="330" rx="18"/></clipPath></defs>
+<style>
+.n rect{fill:#141826;stroke:#2A2F42;stroke-width:1.5}
+.n .k{fill:#8A90A6;font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}
+.n .t{fill:#F5F1E8;font-weight:800;font-size:17px}
+.n .s{fill:#8A90A6;font-size:12.5px}
+.on{animation:on 7.0s infinite}
+@keyframes on{0%,100%{stroke:#2A2F42;fill:#141826} 3%{stroke:#FF6B1A;fill:#2a1a12} 13%{stroke:#FF6B1A;fill:#1c1a1e} 20%{stroke:#2A2F42;fill:#141826}}
+.flow{stroke:#FF6B1A;stroke-width:3;fill:none;stroke-dasharray:10 14;animation:fl 1.2s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+.dot{animation:mv 7.0s linear infinite}
+@keyframes mv{from{transform:translateX(0)} to{transform:translateX(1204px)}}
+.g{fill:#2EE6B0;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){.on,.flow,.dot{animation:none}}
+</style>
+<g clip-path="url(#c)"><rect width="1240" height="330" fill="#0A0C14"/><rect width="1240" height="330" fill="url(#g)"/><rect width="1240" height="330" fill="url(#d)"/>
+<text x="30" y="48" fill="#F5F1E8" font-weight="800" font-size="20">From prompt to checked MP4</text>
+<text x="30" y="72" fill="#8A90A6" font-size="14">Green tag = hard gate: the next step does not start until it passes.</text>
+<path class="flow" d="M106 179 H1138" opacity=".55"/>
+<g class="n" transform="translate(30,120)"><rect class="on" style="animation-delay:0.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">01</text><text class="t" x="14" y="56">Q&amp;A gate</text><text class="s" x="14" y="80">asks before it</text><text class="s" x="14" y="97">builds anything</text></g>
+<g transform="translate(30,252)"><rect width="152" height="24" rx="12" fill="#2EE6B0" fill-opacity=".12" stroke="#2EE6B0" stroke-opacity=".5"/><text class="g" x="76.0" y="16" text-anchor="middle">GATE · BLOCKS</text></g>
+<g class="n" transform="translate(202,120)"><rect class="on" style="animation-delay:1.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">02</text><text class="t" x="14" y="56">Refs + assets</text><text class="s" x="14" y="80">measured study,</text><text class="s" x="14" y="97">4+ free assets</text></g>
+<g class="n" transform="translate(374,120)"><rect class="on" style="animation-delay:2.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">03</text><text class="t" x="14" y="56">Build per scene</text><text class="s" x="14" y="80">GSAP compositions</text><text class="s" x="14" y="97">on HyperFrames</text></g>
+<g class="n" transform="translate(546,120)"><rect class="on" style="animation-delay:3.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">04</text><text class="t" x="14" y="56">Layout audit</text><text class="s" x="14" y="80">real DOM check</text><text class="s" x="14" y="97">every 0.25 s</text></g>
+<g transform="translate(546,252)"><rect width="152" height="24" rx="12" fill="#2EE6B0" fill-opacity=".12" stroke="#2EE6B0" stroke-opacity=".5"/><text class="g" x="76.0" y="16" text-anchor="middle">GATE · BLOCKS</text></g>
+<g class="n" transform="translate(718,120)"><rect class="on" style="animation-delay:4.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">05</text><text class="t" x="14" y="56">Pre-render gate</text><text class="s" x="14" y="80">brief, facts,</text><text class="s" x="14" y="97">credits, frames</text></g>
+<g transform="translate(718,252)"><rect width="152" height="24" rx="12" fill="#2EE6B0" fill-opacity=".12" stroke="#2EE6B0" stroke-opacity=".5"/><text class="g" x="76.0" y="16" text-anchor="middle">GATE · BLOCKS</text></g>
+<g class="n" transform="translate(890,120)"><rect class="on" style="animation-delay:5.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">06</text><text class="t" x="14" y="56">Render</text><text class="s" x="14" y="80">24 fps MP4,</text><text class="s" x="14" y="97">motion blur</text></g>
+<g class="n" transform="translate(1062,120)"><rect class="on" style="animation-delay:6.00s" width="152" height="118" rx="14"/><text class="k" x="14" y="26">07</text><text class="t" x="14" y="56">MP4 QC</text><text class="s" x="14" y="80">decoded frames,</text><text class="s" x="14" y="97">loudness, brand</text></g>
+<g transform="translate(1062,252)"><rect width="152" height="24" rx="12" fill="#2EE6B0" fill-opacity=".12" stroke="#2EE6B0" stroke-opacity=".5"/><text class="g" x="76.0" y="16" text-anchor="middle">GATE · BLOCKS</text></g>
+<g class="dot"><circle cx="106" cy="106" r="9" fill="#FF6B1A" filter="url(#glow)"/><circle cx="106" cy="106" r="5" fill="#FFD9A8"/></g>
+<text x="30" y="304" fill="#8A90A6" font-size="13">Fail at any gate = fix and re-run that step. Nothing is rendered on a guess.</text></g>
+</svg>

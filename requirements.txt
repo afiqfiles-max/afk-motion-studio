@@ -1,0 +1,5 @@
+faster-whisper==1.2.1
+pillow==13.0.0
+scipy==1.18.1
+numpy
+yt-dlp

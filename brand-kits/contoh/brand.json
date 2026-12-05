@@ -1,0 +1,28 @@
+{
+  "name": "contoh",
+  "_cara": "Salin folder ini ke brand-kits/<nama-brand>/ lalu isi tiap nilai dari aset RESMI brand (references/assets.md bagian 'Building a new kit').",
+  "identity": "light | dark",
+  "palette": {
+    "paper": "#hex dari situs",
+    "ink": "#hex",
+    "primary": "#hex dari logo",
+    "accent": "#hex"
+  },
+  "palette_source": "logo PNG resmi + situs yang dirender, tanggal ambil",
+  "fonts": [
+    {
+      "family": "nama",
+      "file": "fonts/<file>.ttf",
+      "license": "OFL / lainnya"
+    }
+  ],
+  "signature_device": "ciri grafis khas brand (mis. coretan lingkaran di kata kunci)",
+  "claims": [
+    "klaim persis dari situs resmi, tanggal ambil"
+  ],
+  "contacts": {
+    "web": "",
+    "whatsapp": "",
+    "instagram": ""
+  }
+}
