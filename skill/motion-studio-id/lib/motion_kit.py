@@ -35,6 +35,7 @@ PAL = dict(BRANDS['biru'])
 ROOT = None
 TOTAL = 0.0
 SCENES = []
+UNDERLAY = set()  # adegan ber-enter dorong/buka sebagian (pushX/pushY/whipV/iris/arc/diag/blur): adegan sebelumnya ditahan di bawahnya, tanpa frame hitam
 FONTS = [  # family, file di assets/fonts, weight, style, format — di-embed base64 (preview origin null gagal muat URL relatif)
     ('Inter', 'Inter-SemiBold.otf', 600, 'normal', 'opentype'), ('Inter', 'Inter-Bold.otf', 700, 'normal', 'opentype'),
     ('Inter', 'Inter-ExtraBold.otf', 800, 'normal', 'opentype'), ('Inter', 'Inter-Black.otf', 900, 'normal', 'opentype'),
@@ -59,7 +60,7 @@ def init(gen_file, brand='biru', total=0.0, pal=None):
     TOTAL = total
     PAL.clear(); PAL.update(BRANDS.get(brand, BRANDS['biru'])); PAL.update(pal or {})  # brand tanpa entri BRANDS: palet dari BRIEF lewat pal=
     _apply_pal()
-    SCENES.clear(); ORN_COUNT.clear(); _FONT.clear()
+    SCENES.clear(); UNDERLAY.clear(); ORN_COUNT.clear(); _FONT.clear()
 
 
 def P(s):
@@ -464,6 +465,8 @@ def scene(id_, start, dur, world, body, js, enter=None, enter_arg=None, extra_cs
 """
     open(f'{ROOT}/compositions/{id_}.html', 'w').write(html)
     SCENES.append((id_, start, dur))
+    if enter in ('pushX', 'pushY', 'whipV', 'iris', 'arc', 'diag', 'blur'):  # semua enter yang membuka sebagian (lessons S4, T6)
+        UNDERLAY.add(id_)
 
 
 SFXDUR = {'bell': .81, 'chime': 2.54, 'click-soft': .37, 'click': .26, 'impact-bass-1': 2.1, 'notification': 2.45, 'ping': 1.32, 'pop': .72,
@@ -478,6 +481,8 @@ def index(sfx, title='', fonts=None, vo='assets/audio/vo.wav', bg=None, fps=24, 
     bg = bg or PAL['DARK']
     comps = ''
     for i, (id_, st, du) in enumerate(SCENES):
+        if i + 1 < len(SCENES) and SCENES[i + 1][0] in UNDERLAY:
+            du = round(du + 0.5, 3)  # tahan di bawah adegan yang masuk dengan didorong
         comps += f'      <div id="{id_}" data-composition-id="{id_}" data-composition-src="compositions/{id_}.html" data-start="{st}" data-duration="{du}" data-track-index="{1 + i % 2}" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:{i + 1}"></div>\n'
     comps += extra_comps
     au = f'      <audio id="vo" class="clip" src="{vo}" data-start="0" data-duration="{TOTAL}" data-track-index="10" data-volume="1"></audio>\n' if vo else ''

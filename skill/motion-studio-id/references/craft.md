@@ -62,9 +62,13 @@ discarded → black flash). Full trap catalogue:
   - Diam 0,3–0,75 dtk tepat sebelum payoff.
   - Satu kata hero per frasa: terbesar, beraksen, atau geraknya beda dari yang lain.
   - Maksimal 4 kata / 3 baris di layar sekaligus. Kalau tidak muat di waktunya, buang kata; jangan percepat gerak.
-- Kamera anti-monoton (vox-director, MIT; dipakai sejak proyek lirik 2026-12-03):
-  - Dua beat berdampingan tidak memakai keluarga gerak yang sama. Keluarganya: skala/dolly ↔ geser/whip ↔ putar/orbit ↔ diam.
-  - `diam` disimpan untuk payoff, supaya turunnya gerak menandai "ini intinya".
+- Kamera selalu bergerak, energinya ikut jenis video (aturan Afiq 2026-12-08, lessons V1):
+  - Tidak ada frame dengan kamera diam, termasuk payoff. Payoff ditandai kamera melambat ke drift halus (≤0,3 % lebar/dtk), bukan berhenti.
+  - **VO/narasi/explainer/iklan bicara (bukan musik):** gerak halus dan sinematik. Tanpa punch/stomp per kata dan tanpa shake handheld terus-menerus. Penekanan kata dibuat lewat tipografi dan perubahan laju kamera (push yang sedikit lebih cepat), bukan sentakan. Maksimal 1 sentak per 8–10 dtk, hanya di momen puncak naskah. `SHAKE` hanya untuk kejadian fisik di layar (benturan, ledakan), amplitudo ≤0,3 %.
+  - **Musik/lirik lagu:** punch, stomp dan shake boleh banyak, tapi dikunci ke beat/kick/snare/drop dan kata lirik yang memang ditekan penyanyi, bukan ke tiap kata. Bait pelan = drift + orbit, reff/drop = punch + shake burst.
+  - Dua beat berdampingan tidak memakai keluarga gerak yang sama. Keluarganya: dolly/push ↔ truck/geser ↔ pedestal/crane ↔ pan/tilt ↔ roll/dutch ↔ orbit/arc ↔ zoom optik.
+  - Tiap video minimal 6 gerak berbeda dari perbendaharaan di bawah, dicatat per adegan di SPEC.md. Cari dulu di referensi (`camera_path.py`, katalog `hyperframes-registry` "camera moves", reel sinematik di internet) sebelum memilih.
+  - Perbendaharaan gerak: push-in lambat · pull-out reveal (mundur memperlihatkan konteks) · truck kiri/kanan dengan parallax depan-belakang · pedestal/crane naik-turun · tilt membuka dari detail ke wajah/judul · pan mengikuti objek · orbit/arc 15–40° mengelilingi subjek · dolly-zoom (vertigo: z maju, skala lawan) · roll/dutch pelan 3–8° · top-down turun ke meja lalu tilt ke depan · push-through (masuk menembus objek/layar ke adegan berikut) · follow/track menempel objek yang bergerak · rack focus antar lapis z · whip pan (antar-adegan saja) · crash zoom (khusus musik/payoff) · float handheld lambat (drift sinus 0,1–0,2 %, bukan shake).
   - Gerak kamera dan gerak elemen adalah dua sumbu terpisah: satu gerak kamera boleh ditemani banyak gerak elemen di dalam frame.
   - Bila referensi `never_stops` (lihat `ref-match.md`), shot itu tidak boleh punya frame diam. Ease yang melambat sampai nol dihitung gagal; sambung dengan drift ke key berikutnya.
 - Tiap cut punya alasan yang bisa diucapkan (cinecode, MIT):

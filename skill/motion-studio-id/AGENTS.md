@@ -53,7 +53,7 @@ Kumpulkan SEMUA perbaikan (yang diminta + cacat yang kamu tahu), tunjukkan snaps
 4. Tidak ada data karangan: angka/tanggal/biaya di layar wajib punya sumber di `FACTS.md` (klaim + URL + kutipan).
 5. Frame 0 sudah menampilkan teks hook + visual terkuat (tanpa fade dari hitam).
 6. Teks diam minimal `jumlah huruf / 15 + 1,5` detik setelah muncul.
-7. Overshoot/bounce hanya untuk benda fisik, tidak untuk teks/UI/angka. Tiap gerak kamera menuju sesuatu.
+7. Overshoot/bounce hanya untuk benda fisik, tidak untuk teks/UI/angka. Tiap gerak kamera menuju sesuatu. Kamera tidak pernah diam; ≥6 gerak berbeda dicatat di SPEC.md. Punch/stomp/shake hanya untuk musik/lirik (dikunci beat), video VO memakai gerak halus (`references/craft.md` §5).
 8. Kepadatan: 1 fokus + ≥2 pendukung + chrome di tiap adegan. Layar kosong/minimalis = ditolak.
 9. Zona aman 9:16: teks baca di y 220–1440, x 50–1030.
 10. Sembunyikan elemen sebelum masuk dengan `gsap.set(el,{autoAlpha:0})` di luar timeline, munculkan dengan `tl.set`/`tl.to`.

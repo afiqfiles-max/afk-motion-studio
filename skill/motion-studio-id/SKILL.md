@@ -158,7 +158,7 @@ add `window.__timelines = {}` as an init script, load `file://…/index.html`, `
 - No GPU here: WebGPU catalog items (liquid-glass-notification, shaders.com textures) fail silently.
 - From the real sources (`references/field-notes.md`), checked on every build:
   frame 0 already shows the hook text + strongest visual (no fade-up); ≥2 real silences before
-  the peak; ≥4 different camera moves OR a deliberately locked camera (say which in SPEC.md);
+  the peak; camera never stops, ≥6 different camera moves (list in SPEC.md; stomp/shake per word only for music/lyrics, VO = smooth moves, `craft.md` §5);
   text holds ≥ letters ÷ 15 + 1.5 s after it lands; SFX 2–3 frames before the visual.
 - HF traps: a prop only in a `fromTo` `from` vanishes under parallel render workers (repeat it in
   `to`); keep CSS inline; compare an MP4-extracted frame with the snapshot.

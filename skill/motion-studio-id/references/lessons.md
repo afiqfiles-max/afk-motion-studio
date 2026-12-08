@@ -112,6 +112,7 @@ detail (bagian proyek), lalu satu baris di indeks ini pada topik yang cocok. Jan
 - Nama kanal/grup di mock UI = nama resmi, jangan karangan; jangan "camaba" di teks layar. H4
 - Posisi tombol di screenshot dihitung dari piksel asli. K6, B11
 - Plate AI (Flow): orang dari belakang tanpa wajah, kredit sebagai AI. Q4
+- Remake referensi (Flow): rasio dan ukuran orang setia referensi horizontal; tinggi orang diukur di grid vs frame referensi sebelum serah, bukan dikira. 9:16 dari referensi 16:9 ditolak Afiq (karakter ikut membesar). SW1
 
 ## 8. VO, transkrip, audio
 - Teks layar dari naskah; kata yang beda antara naskah dan Whisper ditanyakan sebelum render. E11, L11
@@ -132,5 +133,22 @@ detail (bagian proyek), lalu satu baris di indeks ini pada topik yang cocok. Jan
 - `ffprobe` ukuran asli sebelum overlay; ffmpeg 6.1 tanpa `split` menggantung. B11, B12
 - Lembar kontak ukuran campuran pakai PIL. E9 · Wikimedia 429: jeda ≥7 s. E10
 - `icon.mjs get lucide:<nama> out.svg --color "#hex"`. G2
+- Klip AI berkostum: QC crop kostum tiap 0,25 dtk sepanjang klip, terutama saat badan berputar; cek warna tiap bagian (kerah toga kuning-dalam) sama dengan frame lain, bukan hanya bentuk. Kerah full abu-abu lolos ke 720p final. SW2
+- Komplain cacat: crop zoom frame yang dimaksud dan bandingkan dengan frame normal sebelum menamai cacatnya ("lancip" padahal "full abu-abu"). SW3
 - Kirim final lewat `tg_send.sh`, klaim hanya setelah `TELEGRAM ok`; SendUserFile hanya preview kecil. B16, E8
 - Halation: rantai `gbrp` + matriks bt709, pendar hanya dari tepi, logo dilindungi masker. F1, F2
+- Ikon webp sering tanpa alpha: cek mode RGBA + pojok transparan sebelum dipakai; potong latar dengan flood-fill. S1
+- Kode referal tidak pernah tampil di video: tutup kolom kode di screenshot, taruh kode di caption. S2
+- Render `data-motion-blur="on"` ±24 frame/menit di VPS: jalankan di background, kerjakan arsip/lessons sambil menunggu. S3
+- Enter pushX/pushY/whipV/iris/arc/diag/blur: adegan sebelumnya ditahan 0,5 s di bawah (`motion_kit.UNDERLAY`); cek luma sambungan, qc PROBE 1 = NONE. S4, T6
+- Ada referensi video: `camera_path.py` + `ref_match.py` LOLOS sebelum render final; kamera dari `RIG()` (drift + reframe; punch hanya di beat untuk musik/lirik). S5, V1
+- Ada `preserve-3d`: root blur off + `snaprender_mb.py`, tidak boleh "diterima" tanpa blur. S6
+- Sebelum serah: `ls` tiap berkas wajib §1–§5 (STORYLINES, REVIEW, style-library, grain, qc --brand, sync_library); klaim tanpa bukti dilarang. S7
+- Frame 0 = kalimat hook utuh (abu, `pre=True`) + visual terkuat. S8
+- Tiap jenis isi yang Afiq sebut muncul di teks DAN visual (screenshot asli); cocokkan daftar prompt satu-satu. T1
+- Sensor nama: ikuti aturan Afiq harfiah (default 2 bintang per kata). T2
+- Kutipan pesan pribadi Afiq = parafrase pendek berlabel, bukan transkrip panjang. T3
+- Label gaya asing (Spotify dll.) ditulis ulang ke ucapan sehari-hari; baca lantang, linter saja belum cukup. T4
+- Sebelum memangkas font, grep keluarga font yang dirujuk kit/CSS. T5
+- `assets/sources.json` = list objek berkunci `file`, bukan dict. T7
+- Kamera selalu bergerak; stomp/shake per kata hanya untuk musik/lirik (dikunci beat), VO = gerak halus, ≥6 gerak berbeda. V1

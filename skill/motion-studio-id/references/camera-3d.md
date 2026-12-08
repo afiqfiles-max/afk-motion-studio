@@ -31,7 +31,9 @@ yang kameranya terus bergerak (gaya S17). Kamera 2D (menggeser satu bidang datar
   di nol bila referensi `never_stops`.
 - `CAM` key tidak boleh tumpang tindih di properti yang sama. `SHAKE` memakai `xPercent/yPercent`, jadi aman
   ditumpuk di atas `x/y` CAM.
-- Sentakan (punch/whip) disinkronkan ke beat atau kata; amplitudo `SHAKE` dasar 0,12–0,6 %, burst 0,6–1,3 %.
+- Kamera tidak pernah diam, tapi sentakan dan guncangan ikut jenis video (lessons V1, `craft.md` §5):
+  - Musik/lirik: punch/whip dikunci ke beat dan kata lirik yang ditekan; `SHAKE` dasar 0,12–0,6 %, burst 0,6–1,3 % di drop/reff.
+  - VO/narasi: tanpa punch per kata, tanpa `SHAKE` handheld terus-menerus. Pakai drift dan rantai gerak halus (push, truck, orbit, pedestal, tilt); sentak ≤1 per 8–10 dtk; `SHAKE` ≤0,3 % hanya untuk benturan di layar.
 - Sumber keyframe terbaik = referensi itu sendiri: `camera_path.py REF.mp4 --to-w <lebar> --cam-js` → geser
   waktunya ke beat/lirik kita, pertahankan amplitudo dan ease.
 - Teks yang harus terbaca ditaruh di lapis z 0 (subjek) atau di luar panggung 3D; lapis depan untuk objek.
