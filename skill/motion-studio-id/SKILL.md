@@ -80,7 +80,7 @@ Tidak ada jawaban → ambil default tertulis di BRIEF.md dan beri tahu Afiq SEBE
 | HyperFrames official docs: motion blur attr, frame sources, motion grammar, density contract, carve, captions, catalog picks, no-GPU traps | `references/hyperframes-docs.md` (always; overrides field-notes where they differ) |
 | Indonesian copy, register, truth rules | `references/copy-id.md` (always when there is text) |
 | Ada video referensi yang harus ditiru (gaya atau persis): alur terukur, ambang, batas alat, angka acuan | `references/ref-match.md` |
-| Kamera dinamis: parallax depan/belakang, dolly/orbit, kamera 3D, motion blur di panggung 3D ("kurang dinamis") | `references/camera-3d.md` |
+| Kamera (default 3D untuk tiap adegan): parallax depan/belakang, dolly/orbit, motion blur di panggung 3D ("kurang dinamis"); perbendaharaan gerak, speed ramp, ease, ruang kamera di `references/craft.md` §5 | `references/camera-3d.md` |
 | User VO, talking head, music/SFX, ducking | `references/hybrid-media.md` |
 | Brand kits, screenshots, icons, illustration | `references/assets.md` |
 | Katalog gaya yang sudah dinilai Afiq + cara memilih gaya sendiri (WAJIB saat menentukan gaya; perbarui di akhir tiap proyek) | `references/style-library.md` |
@@ -99,7 +99,7 @@ Tidak ada jawaban → ambil default tertulis di BRIEF.md dan beri tahu Afiq SEBE
 | `scripts/riwayat.py simpan\|daftar\|beda\|balik` (`ms simpan/riwayat/beda/balik`) | versi sumber proyek per ronde revisi di `build/riwayat/NNN/` (index.html, compositions, build/*.py/md/json, *.md, assets/*.css/json; maks 40 versi). `balik` menyimpan keadaan sekarang dulu, jadi selalu bisa maju lagi |
 | `scripts/sfx_guard.py` (`ms sfx`, juga langkah 2c gate) | SFX tidak boleh lebih keras dari VO, musik ≥10 dB di bawah VO, diukur momentary 400 ms di pita bicara 300–4000 Hz saat VO bicara. Kalibrasi: 5 video disetujui Afiq lolos (terkeras −0,1 dB). Gagal = saran `data-volume` baru, ubah di gen.py |
 | `scripts/cam3d_selftest.sh` | uji fungsional kamera 3D kit (`LAYER`/`STAGE3D`/`CAM3D_JS`) di browser HF: frame diam = tata letak 2D, parallax = proyeksi `x·P/(P−z)`. ±1 mnt |
-| `lib/motion-rig.js` | closed-form springs as GSAP eases (`springEase`, `settle`, presets snappy/hero/camera), `retarget`, `mulberry32`, `beatGrid`, `holdFor`, cursor move/hover/click, `riseFromLine`, `irisOpen`, `drawStroke`, `cameraRig` (throws on overlapping moves), `parallaxDrift`, seeded `grainBoil` |
+| `lib/motion-rig.js` | speed ramps as GSAP eases (`speedRamp(points)`, `RAMPS` slowmo/punchIn/windUp/hitHold/stutter; kit `CAM(..., "ramp:slowmo")`), closed-form springs as GSAP eases (`springEase`, `settle`, presets snappy/hero/camera), `retarget`, `mulberry32`, `beatGrid`, `holdFor`, cursor move/hover/click, `riseFromLine`, `irisOpen`, `drawStroke`, `cameraRig` (throws on overlapping moves), `parallaxDrift`, seeded `grainBoil` |
 | `scripts/capture.mjs <url> out.png [--device] [--selector] [--full] [--hide] [--info]` | real screenshots / element crops |
 | `scripts/icon.mjs search|get` | lucide / tabler / simple-icons, recolored to palette |
 | `scripts/transcribe.py` (venv python) | faster-whisper word timestamps → `transcript.json` (HF shape) + `phrases.json` |
@@ -110,7 +110,7 @@ Tidak ada jawaban → ambil default tertulis di BRIEF.md dan beri tahu Afiq SEBE
 | `~/.local/share/rea-video/venv/bin/rea-video` | bedah forensik referensi: asal gambar per shot (syuting/AI/3D/kode), subtitle → SRT/ASS, pemisahan audio, SFX/beat, lighting/kamera. Berat (19 s video = ±6 menit, RAM 2.8 GB); cara pakai `references/rea-video.md` |
 | `~/.local/share/motion-studio/venv/bin/yt-dlp` | unduh referensi YouTube (tidak ada di PATH). Subtitle sering kena HTTP 429: unduh video dengan `--no-write-subs --no-write-auto-subs`, subtitle terpisah |
 | `scripts/prerender_gate.sh` | gerbang pra-render: BRIEF memuat jawaban aset, `FACTS.md`, `build/ASET_VALID.md`, salinan terlarang, aset hilang, CREDITS, `check`, audit tabrakan DOM, stempel pindai frame, daftar centang manual. Exit 1 = JANGAN render |
-| `scripts/layout_audit.sh <proyek> [step] [gap] [t0 t1]` | `t0 t1` = audit satu adegan saja begitu adegan itu selesai dibangun (±55 dtk per adegan; laporan `build/qc/layout_audit_range.json`, laporan penuh tak tersentuh). Tanpa rentang: audit tabrakan tiap 0.25 s lewat DOM sungguhan (preview sementara port 4500-4599): teks vs teks (jarak < 8 px), teks vs kartu opak, teks vs piksel PNG (alpha), cincin/ornamen SVG memotong teks, kartu/logo keluar frame atau terpotong wadah. ±40 s. Laporan `build/qc/layout_audit.json`. Menangkap yang dilewatkan `check` bawaan (elemen dirotasi, ornamen SVG). Pasangan lintas-adegan (`#sN-` vs `#sM-`, serah-terima clip-path) dibuang otomatis. Sengaja ditimpa: `data-qc-ignore` + komentar alasan |
+| `scripts/layout_audit.sh <proyek> [step] [gap] [t0 t1]` | `t0 t1` = audit satu adegan saja begitu adegan itu selesai dibangun (±55 dtk per adegan; laporan `build/qc/layout_audit_range.json`, laporan penuh tak tersentuh). Tanpa rentang: audit tabrakan tiap 0.25 s lewat DOM sungguhan (preview sementara port 4500-4599): teks vs teks (jarak < 8 px), teks vs kartu opak, teks vs piksel PNG (alpha), cincin/ornamen SVG memotong teks, kartu/logo keluar frame atau terpotong wadah, `EDGE` teks < 4 % lebar dari tepi (`MS_EDGE`), `CROWD` isi > 50 % frame atau > 24 kata terbaca (`MS_CROWD`, `MS_WORDS`; nilai per sampel di `density`). ±40 s. Laporan `build/qc/layout_audit.json`. Menangkap yang dilewatkan `check` bawaan (elemen dirotasi, ornamen SVG). Pasangan lintas-adegan (`#sN-` vs `#sM-`, serah-terima clip-path) dibuang otomatis. Sengaja ditimpa: `data-qc-ignore` + komentar alasan |
 | `scripts/scan_frames.sh <proyek> [--mark-reviewed\|--status]` | snapshot tiap 1 s → `build/scan/sheet-NN.jpg` (4x3, label detik), ±3.5 menit. `--mark-reviewed` HANYA setelah semua sheet dibuka dengan Read; stempel = hash HTML, sumber berubah = basi |
 | `scripts/cutout_guard.py SRC.jpg MODEL.png OUT.png --preview CEK.png` (venv python) | setelah `remove-background`: cari benda yang ikut terhapus (laptop perak, buku) dengan membandingkan latar warna-tepi vs alpha model, pulihkan, tulis banding di latar hijau. MODEL.png belum di-trim. `--check` = lapor saja (exit 3) |
 | `scripts/send_telegram.sh <video> [caption]` | kirim video ke Telegram Afiq (bot Telegram pemilik); >50 MB di-encode 2-pass ke ~45 MB tanpa ubah resolusi/fps; token tidak dicetak |
@@ -153,12 +153,12 @@ add `window.__timelines = {}` as an init script, load `file://…/index.html`, `
   in the 0.9.55 runtime) and `data-motion-blur="off"` on text that must read. Replaces 72 fps +
   tmix (which ghosts). Tested on the campus v2 build: 240 s render for 20 s, 0 failed frames, no ghosts.
 - Overshoot only on physical objects, never on text/UI/numbers; no "breathing" filler; every
-  camera move travels somewhere. Density contract: 1 focal + ≥2 supporting on cues + chrome.
+  camera move travels somewhere. Density contract: 1 focal + 2 supporting on cues + chrome, not more in one frame (≤24 readable words, content ≤50 % of frame; more = spread across 3D space, `craft.md` §5).
 - On a phone screen the actor is a fingertip (`touch-indicator`), not a mouse cursor.
 - No GPU here: WebGPU catalog items (liquid-glass-notification, shaders.com textures) fail silently.
 - From the real sources (`references/field-notes.md`), checked on every build:
   frame 0 already shows the hook text + strongest visual (no fade-up); ≥2 real silences before
-  the peak; camera never stops, ≥6 different camera moves (list in SPEC.md; stomp/shake per word only for music/lyrics, VO = smooth moves, `craft.md` §5);
+  the peak; camera never stops, ≥6 different camera moves with ≥3 in 3D (list in SPEC.md; stomp/shake per word only for music/lyrics, VO = smooth moves; speed ramps + ≥5 eases; layout sized for the tightest camera frame, `craft.md` §5);
   text holds ≥ letters ÷ 15 + 1.5 s after it lands; SFX 2–3 frames before the visual.
 - HF traps: a prop only in a `fromTo` `from` vanishes under parallel render workers (repeat it in
   `to`); keep CSS inline; compare an MP4-extracted frame with the snapshot.

@@ -152,3 +152,6 @@ detail (bagian proyek), lalu satu baris di indeks ini pada topik yang cocok. Jan
 - Sebelum memangkas font, grep keluarga font yang dirujuk kit/CSS. T5
 - `assets/sources.json` = list objek berkunci `file`, bukan dict. T7
 - Kamera selalu bergerak; stomp/shake per kata hanya untuk musik/lirik (dikunci beat), VO = gerak halus, ≥6 gerak berbeda. V1
+- 3D default: tiap adegan STAGE3D ≥3 lapis z, ≥ separuh gerak kamera pakai z/rotasi 3D; adegan 2D beralasan di SPEC. V2
+- Desain untuk frame terketat kamera: isi ≥6 % lebar dari tepi, ≤24 kata, isi ≤50 % frame; `layout_audit` EDGE/CROWD = 0. V3
+- Gerak ≥1,2 dtk pakai speed ramp (`CAM(..., "ramp:slowmo")`), 3–6 key bersambung, ≥5 ease berbeda per video. V4

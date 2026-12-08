@@ -53,8 +53,8 @@ Kumpulkan SEMUA perbaikan (yang diminta + cacat yang kamu tahu), tunjukkan snaps
 4. Tidak ada data karangan: angka/tanggal/biaya di layar wajib punya sumber di `FACTS.md` (klaim + URL + kutipan).
 5. Frame 0 sudah menampilkan teks hook + visual terkuat (tanpa fade dari hitam).
 6. Teks diam minimal `jumlah huruf / 15 + 1,5` detik setelah muncul.
-7. Overshoot/bounce hanya untuk benda fisik, tidak untuk teks/UI/angka. Tiap gerak kamera menuju sesuatu. Kamera tidak pernah diam; ≥6 gerak berbeda dicatat di SPEC.md. Punch/stomp/shake hanya untuk musik/lirik (dikunci beat), video VO memakai gerak halus (`references/craft.md` §5).
-8. Kepadatan: 1 fokus + ≥2 pendukung + chrome di tiap adegan. Layar kosong/minimalis = ditolak.
+7. Overshoot/bounce hanya untuk benda fisik, tidak untuk teks/UI/angka. Tiap gerak kamera menuju sesuatu. Kamera tidak pernah diam; ≥6 gerak berbeda (≥3 gerak 3D, panggung `STAGE3D` default) dicatat di SPEC.md; gerak panjang pakai speed ramp `CAM(..., "ramp:slowmo")`, ≥5 ease berbeda. Isi penting ≥6 % lebar dari tepi di puncak gerak kamera, ≤24 kata per frame (`ms audit` EDGE/CROWD = 0). Punch/stomp/shake hanya untuk musik/lirik (dikunci beat), video VO memakai gerak halus (`references/craft.md` §5).
+8. Kepadatan: 1 fokus + 2 pendukung + chrome di tiap adegan. Layar kosong/minimalis = ditolak, tapi lebih dari itu dalam satu frame juga ditolak (≤24 kata, isi ≤50 % frame; sisanya disebar di ruang 3D).
 9. Zona aman 9:16: teks baca di y 220–1440, x 50–1030.
 10. Sembunyikan elemen sebelum masuk dengan `gsap.set(el,{autoAlpha:0})` di luar timeline, munculkan dengan `tl.set`/`tl.to`.
 11. Properti di `fromTo` harus ada juga di `to` (worker paralel menghilangkannya). CSS inline, font di-embed.

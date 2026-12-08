@@ -53,6 +53,11 @@ discarded → black flash). Full trap catalogue:
 
 - Landed line holds dead-still ≥ `0.5 s + 0.3 s/word` (`MotionRig.holdFor`).
 - Spring presets: snappy (UI/titles/numbers), hero (one luxurious overshoot, physical objects only, never text/UI/numbers), camera (heavy). Use `ease: MotionRig.springEase(p)` with `duration: MotionRig.settle(p)`. No `linear` on type, cards or camera (`none` is fine only for constant drifts/grain).
+- Ruang kamera (Afiq 2026-12-08, lessons V3): tata letak didesain untuk frame TERKETAT yang dicapai kamera, bukan frame awal.
+  - Isi penting (teks, angka, kartu, logo) ditarget ≥ 6 % lebar (±65 px di 1080) dari tepi frame di SETIAP saat (audit gagal di bawah 4 %), termasuk di puncak push/orbit. Hitung posisi di skala puncak: `asal + (X − asal) × skala + x`; blok teks lebar ≤ (lebar frame ÷ skala puncak) − 2 × 65 px.
+  - Satu frame memuat 1 fokus + 2 pendukung (bukan lebih), ≤24 kata terbaca dan isi ≤50 % luas frame. Daftar panjang (lebih dari 3 butir) atau banyak kartu dipecah ke beberapa posisi di ruang 3D lalu kamera berpindah antar-posisi (truck/orbit), bukan dijejalkan di satu frame.
+  - Dunia lebih besar dari frame: latar dan ornamen dibuat ≥1,4× frame (atau `bg` lebih besar) supaya push-out/orbit tidak memperlihatkan tepi kosong.
+  - Bukti: `layout_audit.sh` kode `EDGE` (teks < 4 % lebar dari tepi), `CROWD` (isi > 50 % atau > 24 kata) dan `OUT` = 0 error.
 - Safe zones (aturan Afiq 2026-11-27, menggantikan angka Reels kaku y 269–1248 / x 65–1015): JANGAN dipatuhi kaku, frame kosong ditolak. Zona kerja 9:16: konten y 220–1440, x 50–1030; hindari teks di kolom tombol kanan (x>930, y 1000–1500); caption di y ±1478, lebar ≤760. Ornamen dan latar bebas posisi. Probe safe_zone_probe.py: hasil di strip dikelompokkan, mockup/transisi yang sengaja = boleh, teks/lockup di strip = tambal. 16:9: margin 8%.
 - Delivery 24 fps (Afiq's default). Render at 24 with `data-motion-blur="on"`; iterate at 24 draft.
 - Kinetic type (angka dari PHANTOMTONYT/motion-design-skills, MIT, dibaca 2026-12-03):
@@ -62,13 +67,30 @@ discarded → black flash). Full trap catalogue:
   - Diam 0,3–0,75 dtk tepat sebelum payoff.
   - Satu kata hero per frasa: terbesar, beraksen, atau geraknya beda dari yang lain.
   - Maksimal 4 kata / 3 baris di layar sekaligus. Kalau tidak muat di waktunya, buang kata; jangan percepat gerak.
-- Kamera selalu bergerak, energinya ikut jenis video (aturan Afiq 2026-12-08, lessons V1):
+- Kamera selalu bergerak, energinya ikut jenis video (aturan Afiq 2026-12-08, lessons V1–V4):
   - Tidak ada frame dengan kamera diam, termasuk payoff. Payoff ditandai kamera melambat ke drift halus (≤0,3 % lebar/dtk), bukan berhenti.
-  - **VO/narasi/explainer/iklan bicara (bukan musik):** gerak halus dan sinematik. Tanpa punch/stomp per kata dan tanpa shake handheld terus-menerus. Penekanan kata dibuat lewat tipografi dan perubahan laju kamera (push yang sedikit lebih cepat), bukan sentakan. Maksimal 1 sentak per 8–10 dtk, hanya di momen puncak naskah. `SHAKE` hanya untuk kejadian fisik di layar (benturan, ledakan), amplitudo ≤0,3 %.
-  - **Musik/lirik lagu:** punch, stomp dan shake boleh banyak, tapi dikunci ke beat/kick/snare/drop dan kata lirik yang memang ditekan penyanyi, bukan ke tiap kata. Bait pelan = drift + orbit, reff/drop = punch + shake burst.
+  - **VO/narasi/explainer/iklan bicara (bukan musik):** gerak halus dan sinematik. Tanpa punch/stomp per kata dan tanpa shake handheld terus-menerus. Penekanan kata dibuat lewat tipografi dan speed ramp (push yang mendadak melaju lalu melambat), bukan sentakan. Maksimal 1 sentak per 8–10 dtk, hanya di momen puncak naskah. `SHAKE` hanya untuk kejadian fisik di layar (benturan, ledakan), amplitudo ≤0,3 %.
+  - **Musik/lirik lagu:** punch, stomp dan shake boleh banyak, tapi dikunci ke beat/kick/snare/drop dan kata lirik yang memang ditekan penyanyi, bukan ke tiap kata. Bait pelan = drift + orbit, reff/drop = punch + shake burst + ramp `stutter`.
+  - **3D adalah default, 2D pengecualian.** Tiap adegan dibangun di `STAGE3D` dengan ≥3 lapis z (belakang −400…−900, subjek 0, depan +250…+560) dan minimal separuh gerak kamera per video memakai `z`, `rotationX` atau `rotationY` (`references/camera-3d.md`). Geser/zoom satu bidang datar saja = 2D, dua kali ditolak (Q5, Q6, V2). Adegan yang sengaja 2D (UI layar penuh, kartu data) ditulis alasannya di SPEC.md.
   - Dua beat berdampingan tidak memakai keluarga gerak yang sama. Keluarganya: dolly/push ↔ truck/geser ↔ pedestal/crane ↔ pan/tilt ↔ roll/dutch ↔ orbit/arc ↔ zoom optik.
-  - Tiap video minimal 6 gerak berbeda dari perbendaharaan di bawah, dicatat per adegan di SPEC.md. Cari dulu di referensi (`camera_path.py`, katalog `hyperframes-registry` "camera moves", reel sinematik di internet) sebelum memilih.
-  - Perbendaharaan gerak: push-in lambat · pull-out reveal (mundur memperlihatkan konteks) · truck kiri/kanan dengan parallax depan-belakang · pedestal/crane naik-turun · tilt membuka dari detail ke wajah/judul · pan mengikuti objek · orbit/arc 15–40° mengelilingi subjek · dolly-zoom (vertigo: z maju, skala lawan) · roll/dutch pelan 3–8° · top-down turun ke meja lalu tilt ke depan · push-through (masuk menembus objek/layar ke adegan berikut) · follow/track menempel objek yang bergerak · rack focus antar lapis z · whip pan (antar-adegan saja) · crash zoom (khusus musik/payoff) · float handheld lambat (drift sinus 0,1–0,2 %, bukan shake).
+  - Tiap video minimal 6 gerak berbeda dari perbendaharaan di bawah, minimal 3 di antaranya gerak 3D, dicatat per adegan di SPEC.md. Cari dulu di referensi (`camera_path.py`, katalog `hyperframes-registry` "camera moves", reel sinematik di internet) sebelum memilih.
+  - Perbendaharaan gerak 2D/datar: push-in lambat · pull-out reveal · tilt dari detail ke judul · pan mengikuti objek · whip pan (antar-adegan saja) · crash zoom (khusus musik/payoff) · float handheld lambat (drift sinus 0,1–0,2 %, bukan shake).
+  - Perbendaharaan gerak 3D (nilai awal untuk P 1100, 9:16):
+    - Dolly-through: kamera `z` 0→+450 menembus lapis depan (z +300) sampai lapis itu lewat di sisi frame; teks subjek di z 0 makin dekat.
+    - Orbit/arc: `rotationY` ±18–35° + `x` lawan arah (±120–260 px) supaya subjek tetap di tengah; latar bergeser lebih lambat.
+    - Crane-reveal: mulai `rotationX` 35–55° (lantai/meja terlihat dari atas) + `y` −300, turun ke `rotationX` 0 menghadap judul.
+    - Top-down ke depan: adegan diletakkan rebah (`rotationX` 90° pada lapis lantai), kamera tilt dari atas lalu menghadap depan.
+    - Truck parallax: `x` ±200–400 px dengan 3+ lapis; lapis depan bergeser 1,8×, latar 0,65×.
+    - Dolly-zoom (vertigo): `z` kamera maju +300 sambil lapis subjek diskalakan lawan (subjek tetap, latar melar); 0,8–1,4 dtk, untuk momen kaget/payoff.
+    - Spiral push: `z` +250 + `rotation` 6–12° + `rotationY` 8–12° bersamaan, ease `expo.inOut`.
+    - Kartu di ruang: kartu/teks diletakkan di z berbeda dan dimiringkan (`rotationY` ±20–40°); kamera terbang dari satu kartu ke kartu berikut (truck + rotationY balik arah), bukan semua kartu dijejer di satu bidang.
+    - Roll/dutch 3D: `rotation` 4–10° digabung `rotationX` 6–10° saat push, untuk ketegangan.
+    - Rack focus antar lapis z: blur lapis subjek ↔ latar tukar (aset pra-blur, `references/camera-3d.md`).
+  - **Speed ramp, keyframe, dan ease** (lessons V4):
+    - Satu gerak kamera ≥1,2 dtk tidak boleh berlaju rata. Pakai speed ramp `MotionRig.speedRamp` (`lib/motion-rig.js`) lewat `CAM(sel, [[t, dur, props, "ramp:slowmo"]])` atau titik sendiri `[[0,0],[0.2,0.6],[0.8,0.7],[1,1]]` (pasangan waktu, progres; kemiringan = laju). Preset: `slowmo` (ngebut, slow-mo di tengah, ngebut), `punchIn` (lonjakan lalu meluncur), `windUp` (ancang-ancang lalu lepas), `hitHold` (sampai cepat, nyaris diam di payoff, lanjut), `stutter` (dua tahan sesaat, musik).
+    - Puncak ramp (bagian paling lambat) diletakkan tepat di kata kunci VO atau beat; bagian cepat jatuh di antara kata.
+    - Gerak kamera dirantai 3–6 keyframe per adegan (`CAM` berisi banyak key), bukan satu tween awal-akhir. Key bertemu tanpa berhenti: key berikut mulai sebelum key sebelumnya melambat ke nol, atau pakai ramp `hitHold`.
+    - Ease digilir antar-key dan antar-adegan, minimal 5 jenis per video: `expo.inOut` (dolly panjang), `power4.out` (datang dari jauh, mendarat lembut), `power3.in` (pergi/whip keluar), `sine.inOut` (drift), `circ.inOut` (orbit), `back.out(1.2)` hanya untuk objek fisik, spring `MotionRig.springEase("camera")`, dan speed ramp. Ease yang sama di semua key = monoton.
   - Gerak kamera dan gerak elemen adalah dua sumbu terpisah: satu gerak kamera boleh ditemani banyak gerak elemen di dalam frame.
   - Bila referensi `never_stops` (lihat `ref-match.md`), shot itu tidak boleh punya frame diam. Ease yang melambat sampai nol dihitung gagal; sambung dengan drift ke key berikutnya.
 - Tiap cut punya alasan yang bisa diucapkan (cinecode, MIT):

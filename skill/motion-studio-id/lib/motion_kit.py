@@ -272,10 +272,14 @@ def STAGE3D(sid, layers, persp=1100, w=1080, h=1920):
 def CAM3D_JS(persp=1100):
     """JS adegan (tambahkan ke js scene). Waktu = detik absolut, diubah lewat L() PRELUDE.
     CAM(sel, [[t, dur, {x, y, z, rotation, rotationX, rotationY}, ease], ...])  -> key tidak boleh tumpang tindih
+        ease: nama GSAP ("expo.inOut"), "ramp:<slowmo|punchIn|windUp|hitHold|stutter>", atau titik speed ramp
+        [[waktu, progres], ...] (MotionRig.speedRamp; butuh lib/motion-rig.js di proyek, dimuat otomatis oleh build)
     SHAKE(sel, t0, t1, amp%, seed, [[t_sentak, amp%], ...])                    -> handheld seeded di xPercent/yPercent
     Keyframe CAM bisa langsung dari referensi: camera_path.py REF --cam-js (geser waktunya ke beat kita)."""
     return ('q(".L3").forEach((l) => { const z = +l.dataset.z; tl.set(l, { z: z, scale: (%(P)s - z) / %(P)s, transformOrigin: "50%% 50%%" }, 0); });\n'
-            'function CAM(sel, keys) { keys.forEach(([t, d, p, e]) => tl.to(sel, Object.assign({ duration: d, ease: e || "sine.inOut" }, p), L(t))); }\n'
+            'function EASE(e) { const R = window.MotionRig; if (Array.isArray(e)) return R.speedRamp(e);\n'
+            '  if (typeof e === "string" && e.startsWith("ramp:")) return R.speedRamp(R.RAMPS[e.slice(5)]); return e || "sine.inOut"; }\n'
+            'function CAM(sel, keys) { keys.forEach(([t, d, p, e]) => tl.to(sel, Object.assign({ duration: d, ease: EASE(e) }, p), L(t))); }\n'
             'function SHAKE(sel, t0, t1, amp, seed, bursts) { const r = rnd(seed); let t = t0; tl.set(sel, { xPercent: 0, yPercent: 0 }, 0);\n'
             '  while (t < t1 - 0.02) { let a = amp, d = 0.11;\n'
             '    (bursts || []).forEach(([bt, ba]) => { if (t >= bt - 0.02 && t < bt + 0.35) { a = Math.max(a, ba * (1 - (t - bt) / 0.35)); d = 0.045; } });\n'
@@ -491,13 +495,15 @@ def index(sfx, title='', fonts=None, vo='assets/audio/vo.wav', bg=None, fps=24, 
         d = s[3] if len(s) > 3 else SFXDUR[n]
         st = max(0, round(t - 0.04, 2))
         au += f'      <audio id="sx{i}" class="clip" src="assets/sfx/{n}.mp3" data-start="{st}" data-duration="{round(min(d, TOTAL - st), 2)}" data-track-index="{11 + i % 4}" data-volume="{v}"></audio>\n'
+    # speed ramp / spring (MotionRig) untuk CAM(..., "ramp:slowmo"); new_project.sh menyalin file ini
+    rig = '    <script src="lib/motion-rig.js"></script>\n' if os.path.exists(f'{ROOT}/lib/motion-rig.js') else ''
     html = f"""<!doctype html>
 <html lang="id" data-resolution="portrait">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <style>
+{rig}    <style>
 {fonts}      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
       html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: {bg}; }}
       #root {{ width: 100%; height: 100%; position: relative; background: {bg}; }}

@@ -1,8 +1,8 @@
 # Kamera 3D berlapis + motion blur sub-frame (dari proyek lirik v3, disetujui Afiq 2026-12-03)
 
-Pakai bila: Afiq minta kamera "lebih dinamis", ada parallax depan/belakang, dolly/orbit, atau referensi
-yang kameranya terus bergerak (gaya S17). Kamera 2D (menggeser satu bidang datar) sudah dua kali ditolak
-("kurang dinamis"), lessons Q5–Q6.
+Pakai untuk SETIAP adegan secara default (aturan Afiq 2026-12-08: "kebanyakan 2D"). Kamera 2D (menggeser
+satu bidang datar) sudah tiga kali ditolak ("kurang dinamis"), lessons Q5, Q6, V2. Adegan yang sengaja 2D
+ditulis alasannya di SPEC.md. Perbendaharaan gerak 3D, speed ramp, ease dan ruang kamera: `craft.md` §5.
 
 ## Susunan
 ```
@@ -23,6 +23,7 @@ yang kameranya terus bergerak (gaya S17). Kamera 2D (menggeser satu bidang datar
 |---|---|
 | `lib/motion_kit.py` | `LAYER(lid, z, inner, blur=0)`, `STAGE3D(sid, layers, persp, w, h)`, `CAM3D_JS(persp)` → JS `CAM(sel, [[t, dur, {x,y,z,rotation,rotationX,rotationY}, ease]])` dan `SHAKE(sel, t0, t1, amp%, seed, [[t, amp%]])`. Waktu absolut, lewat `L()` PRELUDE |
 | proyek gen.py sendiri (non-kit, mis. 4:3) | salin pola di `<proyek asal, tidak dibundel>` (fungsi `L`, `LAYERS`, `CAM`, `SHAKE`, CSS `.scene{perspective}` `.cam{preserve-3d}`) |
+| `lib/motion-rig.js` `speedRamp`/`RAMPS` | speed ramp untuk `CAM`: ease `"ramp:slowmo"` (atau `punchIn`, `windUp`, `hitHold`, `stutter`) atau titik `[[waktu, progres], ...]`. Build kit memuat `lib/motion-rig.js` otomatis bila ada di proyek (`new_project.sh` menyalinnya); proyek lama: salin dulu |
 | `scripts/snaprender_mb.py` | render dengan motion blur sub-frame |
 | `scripts/cam3d_selftest.sh` | uji fungsional helper 3D di browser HF (±1 mnt) |
 
@@ -37,6 +38,9 @@ yang kameranya terus bergerak (gaya S17). Kamera 2D (menggeser satu bidang datar
 - Sumber keyframe terbaik = referensi itu sendiri: `camera_path.py REF.mp4 --to-w <lebar> --cam-js` → geser
   waktunya ke beat/lirik kita, pertahankan amplitudo dan ease.
 - Teks yang harus terbaca ditaruh di lapis z 0 (subjek) atau di luar panggung 3D; lapis depan untuk objek.
+- Ruang kamera: periksa frame di puncak tiap gerak (skala/orbit terbesar), bukan frame awal. Isi penting ≥ 6 % lebar
+  dari tepi; daftar panjang dipecah ke posisi berbeda di ruang 3D, kamera berpindah antar-posisi (`craft.md` §5,
+  lessons V3). `layout_audit.sh` EDGE/CROWD/OUT = 0 error.
 
 ## Motion blur
 - Blur bawaan HF (`data-motion-blur="on"`) melewati elemen di bawah `preserve-3d`/`perspective`/`matrix3d`

@@ -157,7 +157,40 @@
       "<rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
   }
 
+  // ---------- Speed ramp: one tween, several speeds (After Effects "speed graph") ----------
+  // points = [[timeFraction, progressFraction], ...] from [0,0] to [1,1]; slope between points = speed.
+  // Monotone cubic (Fritsch–Carlson): smooth, never runs backwards, no overshoot. Pure function of p.
+  //   ease: MotionRig.speedRamp(MotionRig.RAMPS.slowmo)   // fast in, slow-mo middle, fast out
+  //   ease: MotionRig.speedRamp([[0,0],[0.2,0.6],[0.8,0.7],[1,1]])
+  const RAMPS = {
+    slowmo:   [[0, 0], [0.25, 0.4], [0.75, 0.6], [1, 1]],        // ngebut, melambat di tengah (lihat objek), ngebut lagi
+    punchIn:  [[0, 0], [0.15, 0.7], [1, 1]],                  // lonjakan awal lalu meluncur panjang
+    windUp:   [[0, 0], [0.7, 0.12], [1, 1]],                  // ancang-ancang pelan lalu lepas
+    hitHold:  [[0, 0], [0.3, 0.85], [0.85, 0.93], [1, 1]],    // sampai cepat, nyaris diam (payoff), lalu lanjut
+    stutter:  [[0, 0], [0.2, 0.35], [0.3, 0.38], [0.5, 0.7], [0.6, 0.72], [1, 1]], // dua tahan sesaat (musik)
+  };
+  function speedRamp(points) {
+    const pts = points || RAMPS.slowmo, n = pts.length;
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    const d = [], m = new Array(n);
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+      if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    return function (p) {
+      if (p <= 0) return 0; if (p >= 1) return 1;
+      let i = 0; while (i < n - 2 && p > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (p - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+
   global.MotionRig = {
+    speedRamp, RAMPS,
     PRESETS, spring, settle: settleTime, springEase, retarget, mulberry32,
     beatGrid, holdFor, LEAD,
     cursorMove, cursorHover, cursorClick,

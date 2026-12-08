@@ -13,7 +13,9 @@ def box(c, x, y):
 def s0():
     layers = (LAYER('s0-back', -600, box('#ff0000', 300, 500)) + LAYER('s0-mid', 0, box('#00ff00', 460, 880))
               + LAYER('s0-front', 500, box('#0000ff', 620, 1260)))
-    js = CAM3D_JS(1100) + 'CAM("#s0-cam", [[0.2, 1.6, { x: -300 }, "none"]]);\n'
+    # y memakai speed ramp: progres 0.25 -> 0.4, 0.5 -> 0.5 (MotionRig.RAMPS.slowmo)
+    js = CAM3D_JS(1100) + ('CAM("#s0-cam", [[0.2, 1.6, { x: -300 }, "none"]]);\n'
+                           'CAM("#s0-cam", [[0.2, 1.6, { y: -200 }, "ramp:slowmo"]]);\n')
     scene('s0', 0, 2.0, 'light', STAGE3D('s0', layers), js)
 
 if __name__ == '__main__':

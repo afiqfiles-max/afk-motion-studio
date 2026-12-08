@@ -11,6 +11,10 @@
 //   T-O   teks/ornamen SVG: tepi ornamen memotong teks (teks sebagian di dalam, sebagian di luar)
 //   OUT   teks atau kotak opak keluar frame lebih dari 2 px
 //   LOGO  gambar logo (src mengandung "logo") terpotong frame atau wadah overflow:hidden
+//   EDGE  teks masih di dalam frame tapi < MS_EDGE (default 4% lebar) dari tepi = mepet, nyaris terpotong
+//         saat kamera bergerak (Afiq 2026-12-08: layout terlalu sempit, banyak terpotong saat main kamera)
+//   CROWD isi (teks + kartu + gambar non-latar) menutupi > MS_CROWD luas frame, atau kata terbaca
+//         di frame > MS_WORDS = frame terlalu padat
 // Pasangan yang muncul di < MINHIT sampel berturut dianggap transisi sesaat → warning.
 // Opt-out per elemen: atribut data-qc-ignore (elemen + turunannya tidak diaudit). Pakai seperlunya,
 // tulis alasannya di komentar HTML.
@@ -28,16 +32,19 @@ const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 await page.goto(`${server}/api/projects/${encodeURIComponent(proj)}/preview`, { waitUntil: 'load', timeout: 120000 }); // networkidle tak pernah tercapai saat footage panjang streaming (produk camilan 2026-12-01)
 await page.waitForFunction(() => window.__player?.renderSeek, null, { timeout: 60000 });
 await page.evaluate(() => document.fonts.ready);
+// hit-test kepadatan butuh pointer-events (kit memakai pointer-events:none); tidak mengubah gambar
+await page.addStyleTag({ content: '[data-composition-id], [data-composition-id] * { pointer-events: auto !important }' });
 const dur = await page.evaluate(() => window.__player.getDuration());
 const size = await page.evaluate(() => {
   const r = document.querySelector('[data-composition-id]').getBoundingClientRect();
   return { W: Math.round(r.width), H: Math.round(r.height), x: r.x, y: r.y };
 });
 
-const sample = (opts) => page.evaluate(async ({ t, GAP, OPA, size }) => {
+const sample = (opts) => page.evaluate(async ({ t, GAP, OPA, size, MS }) => {
   await window.__player.renderSeek(t);
   await window.__hfWaitForSeekCompletion?.();
   const out = [];
+  const EDGE = Number(MS.edge) * size.W;
   const R = (r) => ({ x0: r.left - size.x, y0: r.top - size.y, x1: r.right - size.x, y1: r.bottom - size.y });
   const inter = (a, b) => ({ x0: Math.max(a.x0, b.x0), y0: Math.max(a.y0, b.y0), x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1) });
   const area = (r) => Math.max(0, r.x1 - r.x0) * Math.max(0, r.y1 - r.y0);
@@ -89,7 +96,7 @@ const sample = (opts) => page.evaluate(async ({ t, GAP, OPA, size }) => {
     for (const q of lines) {
       const k = q.height / fh;
       const r = { left: q.left, right: q.right, top: q.top + k * (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent), bottom: q.top + k * (m.fontBoundingBoxAscent + m.actualBoundingBoxDescent) };
-      texts.push({ el, r: R(r), id: name(el) });
+      texts.push({ el, n, r: R(r), id: name(el) });
     }
   }
   for (const t of texts) {
@@ -193,16 +200,53 @@ const sample = (opts) => page.evaluate(async ({ t, GAP, OPA, size }) => {
       if (r.x0 < p.x0 - 1 || r.y0 < p.y0 - 1 || r.x1 > p.x1 + 1 || r.y1 > p.y1 + 1) { out.push({ code: 'LOGO', a: im.id, b: name(e), v: 0 }); break; }
     }
   }
-  return out;
+  // kepadatan: raster 60 sel x (60*H/W) sel; sel tertutup isi dihitung sekali
+  const GW = 60, GH = Math.round(60 * size.H / size.W), cell = new Uint8Array(GW * GH);
+  const paint = (r) => {
+    const x0 = Math.max(0, Math.floor(r.x0 / size.W * GW)), x1 = Math.min(GW, Math.ceil(r.x1 / size.W * GW));
+    const y0 = Math.max(0, Math.floor(r.y0 / size.H * GH)), y1 = Math.min(GH, Math.ceil(r.y1 / size.H * GH));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) cell[y * GW + x] = 1;
+  };
+  const inFrame = (r) => r.x1 > 0 && r.y1 > 0 && r.x0 < size.W && r.y0 < size.H;
+  // teks yang tertutup adegan lain (masih di DOM, opasitas penuh) tidak ikut dihitung: titik tengahnya harus mengenai teks itu
+  const onTop = (t) => {
+    const cx = Math.min(size.W - 1, Math.max(0, (t.r.x0 + t.r.x1) / 2)) + size.x, cy = Math.min(size.H - 1, Math.max(0, (t.r.y0 + t.r.y1) / 2)) + size.y;
+    // lapisan transparan (vinyet, grain, wadah adegan) dilewati; yang pertama padat menentukan
+    for (const e of document.elementsFromPoint(cx, cy)) {
+      if (e === t.el || t.el.contains(e) || e.contains(t.el)) return true;
+      if (/^(IMG|VIDEO|CANVAS)$/.test(e.tagName) || opaqueBg(e)) return false;
+    }
+    return true;
+  };
+  // kata dihitung per blok (teks ketik per huruf/per kata = banyak span inline dalam satu blok)
+  const block = (el) => { let e = el; while (e.parentElement && /^inline/.test(getComputedStyle(e).display)) e = e.parentElement; return e; };
+  let words = 0; const seen = new Set(), strs = new Set(); // teks kembar (9 tiket sama) = satu pola, dihitung sekali; '•••' bukan kata
+  for (const t of texts) if (inFrame(t.r) && onTop(t)) { paint(t.r); const blk = block(t.el), str = blk.textContent.trim(); if (!seen.has(blk) && !strs.has(str)) { seen.add(blk); strs.add(str); words += str.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; } }
+  for (const b of boxes) if (inFrame(b.r)) paint(b.r);
+  for (const im of imgs) if (inFrame(im.r)) paint(im.r);
+  const cov = cell.reduce((a, c) => a + c, 0) / cell.length;
+  if (cov > Number(MS.crowd)) out.push({ code: 'CROWD', a: 'frame', b: 'luas isi %', v: Math.round(cov * 100) });
+  if (words > Number(MS.words)) out.push({ code: 'CROWD', a: 'frame', b: 'jumlah kata', v: words });
+  // mepet tepi: teks yang masih utuh di dalam frame tapi jaraknya ke tepi < EDGE
+  for (const t of texts) {
+    const r = t.r; if (r.x0 < -2 || r.y0 < -2 || r.x1 > size.W + 2 || r.y1 > size.H + 2) continue; // sudah OUT
+    const d = Math.min(r.x0, r.y0, size.W - r.x1, size.H - r.y1);
+    if (d < EDGE) out.push({ code: 'EDGE', a: t.id, b: 'tepi frame', v: Math.round(d) });
+  }
+  return { out, cov: Math.round(cov * 100) / 100, words, ids: MS.debug ? [...seen].map((n) => n.textContent.trim().slice(0, 30)) : undefined };
 }, opts);
+
+const MS = { edge: process.env.MS_EDGE || 0.04, crowd: process.env.MS_CROWD || 0.5, words: process.env.MS_WORDS || 24, debug: process.env.MS_DEBUG || '' };
 
 const pairs = new Map();
 const times = [];
 const T0 = Number(t0Arg || 0), T1 = Math.min(dur, t1Arg ? Number(t1Arg) : dur);
 for (let t = T0; t <= T1 - 0.02; t += STEP) times.push(Math.round(t * 1000) / 1000);
 let prev = new Set();
+const density = [];
 for (const t of times) {
-  const f = await sample({ t, GAP, OPA, size });
+  const { out: f, cov, words, ids } = await sample({ t, GAP, OPA, size, MS });
+  density.push({ t, cov, words, ...(MS.debug ? { ids } : {}) });
   const now = new Set();
   for (const x of f) {
     // pasangan lintas-adegan (#sN- vs #sM-) = serah-terima reveal clip-path: adegan baru menutup yang lama, bukan tabrakan
@@ -211,7 +255,7 @@ for (const t of times) {
     const k = `${x.code}|${x.a}|${x.b}`; now.add(k);
     const p = pairs.get(k) || { ...x, first: t, hits: 0, run: 0, maxRun: 0, worst: x.v };
     p.hits++; p.run = prev.has(k) ? p.run + 1 : 1; p.maxRun = Math.max(p.maxRun, p.run);
-    p.worst = x.code === 'T-T' ? Math.min(p.worst, x.v) : Math.max(p.worst, x.v);
+    p.worst = ['T-T', 'EDGE'].includes(x.code) ? Math.min(p.worst, x.v) : Math.max(p.worst, x.v);
     pairs.set(k, p);
   }
   prev = now;
@@ -221,9 +265,9 @@ await browser.close();
 const list = [...pairs.values()].map((p) => ({ ...p, severity: p.maxRun >= MINHIT ? 'error' : 'warning' }))
   .sort((a, b) => a.first - b.first);
 const fs = await import('node:fs');
-fs.writeFileSync(outJson, JSON.stringify({ duration: dur, step: STEP, gap: GAP, samples: times.length, findings: list }, null, 1));
+fs.writeFileSync(outJson, JSON.stringify({ duration: dur, step: STEP, gap: GAP, samples: times.length, density_thresholds: MS, density, findings: list }, null, 1));
 const err = list.filter((p) => p.severity === 'error');
-const unit = { 'T-T': 'jarak px', 'T-B': 'px²', 'T-I': 'px²', 'T-O': 'px²', OUT: '', LOGO: '' };
+const unit = { 'T-T': 'jarak px', 'T-B': 'px²', 'T-I': 'px²', 'T-O': 'px²', OUT: '', LOGO: '', EDGE: 'jarak px', CROWD: 'nilai' };
 for (const p of list) console.log(`${p.severity === 'error' ? 'ERROR' : 'warn '} ${p.code.padEnd(4)} ${p.first.toFixed(2).padStart(6)}s x${p.hits}  ${p.a}  vs  ${p.b}  ${unit[p.code] ? `(${unit[p.code]} ${p.worst})` : ''}`);
 console.log(`\n${times.length} sampel tiap ${STEP}s, ${err.length} error, ${list.length - err.length} warning → ${outJson}`);
 process.exit(err.length ? 1 : 0);
